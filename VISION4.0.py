@@ -1,3 +1,8 @@
+#класс VisionApp передает кадр в класс окрестратор
+#класс DatabaseLoader передает содержимое бинврного файла в виде словаря
+# класс SearchHuman ищет человека на каждом 30 кадре
+# класс FaceSearch ищет лицо и выводит 128 метрик лица ввиде матрицы 
+# класс ManageProgramm управляет другими классами и запускает бесконечный цикл
 import warnings
 warnings.filterwarnings("ignore",category=UserWarning)
 from ultralytics import YOLO
@@ -56,13 +61,22 @@ class FaceSearch:
         
     def face_definition(self,bgr_frame,face_distance):
         #ДЛЯ ПОИСКА ЛИЦ НУЖЕН КАДР В RGB ПОЭТОМУ В КЛАССЕ ОРКЕСТРАТОРЕ ПРИ ПОИСКЕ ЧЕЛОВЕКА ОН ПЕРЕВОДИТ ЭТОТ КАДР В RGB ДЛЯ ПОИСКА ЛИЦ.Иначе поиск не будет работать 
-        self.face_search=face_recognition.face_locations(bgr_frame,model='hog')
+        self.face_search=face_recognition.face_locations(bgr_frame,model='cnn')
         self.face_detection=face_recognition.face_encodings(bgr_frame,known_face_locations=self.face_search)
         #print(self.face_detection)
         return self.face_detection
 #class FaceComparison:
     #def __init__(self):
-
+class FaceSave():
+    def __init__(self):
+        pass
+    def face_distance(self,face_detection,file_pickle):
+        self.distance=face_recognition.face_distance(file_pickle,face_detection)
+        if min(self.distance)>=0.6:
+                print("Это чужой человек")
+        else:
+            print("Это свой")
+        return self.distance
 
 class ManageProgramm:
     def __init__(self):
@@ -75,18 +89,21 @@ class ManageProgramm:
         self.baze_pickle=self.pickle.pickle_file_read()
         self.cooldown=0
         self.frame_unread=30
+        self.face_distance=FaceSave()
     def Vision_frame(self):
         
         while True:
             #ТАКЖЕ В ПОИСК ЛИЦ Я ДОБАВИЛ КУЛДАУНЫ ВВИДУ ТОГО ЧТО ПОИСК ЧЕЛОВЕКА И ПОИСК ЛИЦА НАГРУЖАЕТ СИСТЕМУ И ПРОИСХОДЯТ МИКРОФРИЗЫ НА КАЖДОМ 30 КАДРЕ .
             frame_scan=self.app.frame_read()
             frame_scan_human=self.human_app.human_search(frame_scan)
+          
             if self.cooldown%self.frame_unread==0:
                 if len(frame_scan_human)>0:
                     #person_crop=frame_scan
                 
                     bgr_frame= cv2.cvtColor(frame_scan,cv2.COLOR_BGR2RGB)
                     definition_human_face=self.face_searh.face_definition(bgr_frame,self.baze_pickle)
+                    self.face_distance.face_distance(self.baze_pickle,self.face_searh)
                 else:
                     definition_human_face="No person"
             self.cooldown+=1
