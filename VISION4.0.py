@@ -161,7 +161,7 @@ class ManageProgramm:
 
 if __name__ == "__main__":
     # сюда вбиваем реальный айпи адрес твоего ноутбука из приложения tailscale
-    YOUR_INFINIX_LAPTOP_IP = "100.92.91.16" 
+    YOUR_INFINIX_LAPTOP_IP = "0.0.0.0" 
     
     server = HTTPServer((YOUR_INFINIX_LAPTOP_IP, 8080), VideoTransmitter)
     # запускаем веб-сервер в отдельном параллельном потоке, чтобы цикл камер не зависал
